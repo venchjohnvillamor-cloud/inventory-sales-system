@@ -5,10 +5,10 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var OPT = {
-    hue: 170,          // base color (0-360): 170 teal, 210 blue, 280 purple, 330 pink
-    hueRange: 60,      // how far the color drifts over time (0 = fixed color)
-    trailLife: 520,    // how long the trail lasts (ms)
-    trailWidth: 9,     // thickness of the glowing trail
+    hue: 170,          
+    hueRange: 60,      
+    trailLife: 520,    
+    trailWidth: 9,     
     maxParticles: 220
   };
 

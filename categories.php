@@ -69,3 +69,4 @@ admin_top('Categories', 'categories');
   <?php if (!$rows): ?><tr><td colspan="3">No categories yet. Add your first one above.</td></tr><?php endif; ?>
 </table>
 <?php admin_bottom();
+

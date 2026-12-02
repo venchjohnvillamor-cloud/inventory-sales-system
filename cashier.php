@@ -23,11 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
             $total = 0;
             $lines = [];
-            foreach ($_SESSION['cart'] as $iid => $qty) {
-                $st = $pdo->prepare('SELECT id, name, price FROM items WHERE id = ?');
+            $cart = $_SESSION['cart'];
+            ksort($cart); // lock items in a fixed order so two cashiers cannot block each other
+            foreach ($cart as $iid => $qty) {
+                $st = $pdo->prepare('SELECT id, name, price, quantity FROM items WHERE id = ? FOR UPDATE');
                 $st->execute([$iid]);
                 $it = $st->fetch();
                 if (!$it) { throw new Exception('An item is no longer available.'); }
+                if ($it['quantity'] < $qty) { throw new Exception('Not enough stock for ' . $it['name'] . '. Only ' . (int)$it['quantity'] . ' left.'); }
                 $up = $pdo->prepare('UPDATE items SET quantity = quantity - ? WHERE id = ? AND quantity >= ?');
                 $up->execute([$qty, $iid, $qty]);
                 if ($up->rowCount() === 0) { throw new Exception('Not enough stock for ' . $it['name'] . '.'); }
@@ -43,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['cart'] = [];
             $_SESSION['flash'] = 'Sale saved. Total: ₱' . number_format($total, 2);
             $receipt = (int)$sid;
+            audit($pdo, 'Sale', 'Receipt #' . $receipt . ', total ' . number_format($total, 2));
         } catch (Exception $ex) {
             $pdo->rollBack();
             $_SESSION['flash'] = $ex->getMessage();
@@ -79,11 +83,7 @@ $u = $_SESSION['user'];
 <header class="top">
   <div class="brand"><span class="logo"><?= e(mb_substr(STORE_NAME, 0, 1)) ?></span>
     <div><strong><?= e(STORE_NAME) ?></strong><small>Cashier</small></div></div>
-  <div class="me">
-    <span class="av"><?= e(mb_strtoupper(mb_substr($u['name'], 0, 1))) ?></span>
-    <span class="who"><?= e($u['name']) ?></span>
-    <a class="logout" href="logout.php"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Log out</span></a>
-  </div>
+  <div class="me"><span><?= e($u['name']) ?></span><a href="logout.php">Log out</a></div>
 </header>
 
 <main class="pos">
