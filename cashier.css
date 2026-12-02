@@ -45,3 +45,8 @@ button.big { width:100%; padding:.8rem; font-size:1.05rem; }
 .total { display:flex; justify-content:space-between; align-items:center; font-size:1.5rem; padding:.5rem 0 1rem; font-variant-numeric:tabular-nums; }
 @media (max-width:900px) { .pos { grid-template-columns:1fr; padding:1rem; } .cart { position:static; } }
 @media (max-width:520px) { .who { display:none; } }
+
+/* Phone fixes */
+.me { flex:none; }
+.logout { white-space:nowrap; }
+@media (max-width:900px) { .cart { order:-1; } }
