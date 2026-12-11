@@ -1,6 +1,4 @@
 -- Goshen Mini Mart: stored functions, stored procedures, and triggers
--- Import in phpMyAdmin (XAMPP) AFTER database.sql, migration.sql, and migration2.sql.
--- Select the database inventory_sales_db first, then use the Import tab.
 USE inventory_sales_db;
 
 DROP FUNCTION IF EXISTS fn_stock_status;
