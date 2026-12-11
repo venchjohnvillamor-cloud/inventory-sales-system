@@ -1,4 +1,4 @@
--- Goshen Mini Mart: stored functions, stored procedures, and triggers
+-- Inventory Sale System : stored functions, stored procedures, and triggers
 USE inventory_sales_db;
 
 DROP FUNCTION IF EXISTS fn_stock_status;
