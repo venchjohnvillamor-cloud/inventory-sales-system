@@ -1,13 +1,13 @@
 CREATE DATABASE IF NOT EXISTS inventory_sales_db;
 USE inventory_sales_db;
 
-/*CREATE TABLE users (
+CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   username VARCHAR(50) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,
   role ENUM('admin','cashier') NOT NULL
-);*/
+);
 CREATE TABLE items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
