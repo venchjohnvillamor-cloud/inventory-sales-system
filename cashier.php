@@ -158,5 +158,12 @@ $u = $_SESSION['user'];
   </aside>
 </main>
 <script src="cursor-trail.js"></script>
+<script>
+document.querySelectorAll('.note').forEach(n => {
+  if (/saved|success|added|completed/i.test(n.textContent)) {
+    n.classList.add('ok');
+  }
+});
+</script>
 </body>
 </html>

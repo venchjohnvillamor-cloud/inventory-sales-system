@@ -33,6 +33,19 @@ body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; color:var(--ink)
   75% { transform: translateX(6px); }
 }
 
+/* Green success banner when a sale is saved */
+.note.ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 2px solid #10b981;
+  border-left: 6px solid #059669;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.14);
+  animation: none;
+}
+.note.ok::before {
+  content: "✅ ";
+}
+
 .search { display:flex; gap:.6rem; margin-bottom:.8rem; }
 .search input { flex:1; }
 input { padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; min-width:0; }
