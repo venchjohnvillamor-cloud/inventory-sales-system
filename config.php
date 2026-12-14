@@ -4,6 +4,46 @@ if (getenv('VERCEL')) {
 }
 session_start();
 
+// Persist login & cart across Vercel stateless serverless containers via signed cookies
+define('APP_SESSION_SECRET', hash('sha256', (getenv('DB_PASS') ?: 'local_dev') . 'inv_sess_v1'));
+
+function read_signed_cookie($name) {
+    if (empty($_COOKIE[$name])) return null;
+    $parts = explode('.', $_COOKIE[$name], 2);
+    if (count($parts) !== 2) return null;
+    if (!hash_equals(hash_hmac('sha256', $parts[0], APP_SESSION_SECRET), $parts[1])) return null;
+    $data = json_decode(base64_decode($parts[0]), true);
+    return is_array($data) ? $data : null;
+}
+
+function write_signed_cookie($name, $data) {
+    if (!empty($data)) {
+        $payload = base64_encode(json_encode($data));
+        $sig = hash_hmac('sha256', $payload, APP_SESSION_SECRET);
+        setcookie($name, $payload . '.' . $sig, [
+            'expires' => time() + 86400,
+            'path' => '/',
+            'secure' => (bool)getenv('VERCEL'),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    } elseif (isset($_COOKIE[$name])) {
+        setcookie($name, '', time() - 3600, '/');
+    }
+}
+
+if (empty($_SESSION['user']) && ($u = read_signed_cookie('inv_auth'))) {
+    $_SESSION['user'] = $u;
+}
+if (empty($_SESSION['cart']) && ($c = read_signed_cookie('inv_cart'))) {
+    $_SESSION['cart'] = $c;
+}
+
+register_shutdown_function(function () {
+    write_signed_cookie('inv_auth', $_SESSION['user'] ?? null);
+    write_signed_cookie('inv_cart', $_SESSION['cart'] ?? null);
+});
+
 const STORE_NAME = 'Inventory Sales System';
 const STORE_TAGLINE = 'Groceries, drinks, and school supplies';
 
