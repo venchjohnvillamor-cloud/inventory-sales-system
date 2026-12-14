@@ -1,12 +1,11 @@
 {
   "functions": {
-    "*.php": {
+    "api/index.php": {
       "runtime": "vercel-php@0.7.3"
     }
   },
   "routes": [
-    { "src": "^/$", "dest": "/login.php" },
-    { "src": "/(.*\\.php)$", "dest": "/$1" },
-    { "src": "/(.*)", "dest": "/$1" }
+    { "src": "^/.*\\.(css|js|png|jpg|jpeg|gif|svg|ico)$", "dest": "/$0" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }
