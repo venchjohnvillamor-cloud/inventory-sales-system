@@ -1,4 +1,5 @@
 <?php
+ob_start();
 if (getenv('VERCEL')) {
     session_save_path('/tmp');
 }
@@ -17,6 +18,7 @@ function read_signed_cookie($name) {
 }
 
 function write_signed_cookie($name, $data) {
+    if (headers_sent()) return;
     if (!empty($data)) {
         $payload = base64_encode(json_encode($data));
         $sig = hash_hmac('sha256', $payload, APP_SESSION_SECRET);
@@ -42,6 +44,9 @@ if (empty($_SESSION['cart']) && ($c = read_signed_cookie('inv_cart'))) {
 register_shutdown_function(function () {
     write_signed_cookie('inv_auth', $_SESSION['user'] ?? null);
     write_signed_cookie('inv_cart', $_SESSION['cart'] ?? null);
+    if (ob_get_level() > 0) {
+        ob_end_flush();
+    }
 });
 
 const STORE_NAME = 'Inventory Sales System';
@@ -80,7 +85,7 @@ function page_top($title) {
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<title>' . e($title) . ' | ' . e(STORE_NAME) . '</title>';
     echo '<link rel="stylesheet" href="style.css"></head><body>';
-    echo '<header class="bar"><strong>' . e(STORE_NAME) . '</strong>';
+    echo '<header class="bar"><strong>' . e($title) . '</strong>';
     if ($u) {
         echo '<div class="userbox"><span class="who">' . e($u['name']) . ' <em>' . e($u['role']) . '</em></span>' . logout_link('logout') . '</div>';
     }
