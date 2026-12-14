@@ -37,9 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $total += $it['price'] * $qty;
                 $lines[] = [$iid, $qty, $it['price']];
             }
-            $pdo->prepare('INSERT INTO sales (user_id, total_amount) VALUES (?, ?)')
-                ->execute([$_SESSION['user']['id'], $total]);
-            $sid = $pdo->lastInsertId();
+            $stSale = $pdo->prepare('INSERT INTO sales (user_id, total_amount) VALUES (?, ?) RETURNING id');
+            $stSale->execute([$_SESSION['user']['id'], $total]);
+            $sid = $stSale->fetchColumn();
             $li = $pdo->prepare('INSERT INTO sale_items (sale_id, item_id, quantity, price) VALUES (?, ?, ?, ?)');
             foreach ($lines as $l) { $li->execute([$sid, $l[0], $l[1], $l[2]]); }
             $pdo->commit();
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
-$sql = 'SELECT * FROM items WHERE name LIKE ?';
+$sql = 'SELECT * FROM items WHERE name ILIKE ?';
 $args = ['%' . $q . '%'];
 if ($cat !== '') { $sql .= ' AND category = ?'; $args[] = $cat; }
 $st = $pdo->prepare($sql . ' ORDER BY name');

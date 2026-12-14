@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "*.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
+  },
+  "routes": [
+    { "src": "^/$", "dest": "/login.php" },
+    { "src": "/(.*\\.php)$", "dest": "/$1" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}

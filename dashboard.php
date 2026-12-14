@@ -27,10 +27,10 @@ if (isset($_GET['export'])) {
 function q($pdo, $sql, $from) { $st = $pdo->prepare($sql); $st->execute([$from]); return $st; }
 $sum = q($pdo, 'SELECT COUNT(*) AS receipts, COALESCE(SUM(total_amount), 0) AS revenue FROM sales WHERE sale_date >= ?', $from)->fetch();
 $units = (int)q($pdo, 'SELECT COALESCE(SUM(si.quantity), 0) FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.sale_date >= ?', $from)->fetchColumn();
-$trend = q($pdo, 'SELECT DATE(sale_date) AS d, SUM(total_amount) AS t FROM sales WHERE sale_date >= ? GROUP BY DATE(sale_date) ORDER BY d', $from)->fetchAll();
-$cats = q($pdo, 'SELECT COALESCE(NULLIF(i.category, ""), "Uncategorized") AS cat, SUM(si.quantity * si.price) AS t
+$trend = q($pdo, 'SELECT sale_date::DATE AS d, SUM(total_amount) AS t FROM sales WHERE sale_date >= ? GROUP BY sale_date::DATE ORDER BY d', $from)->fetchAll();
+$cats = q($pdo, "SELECT COALESCE(NULLIF(i.category, ''), 'Uncategorized') AS cat, SUM(si.quantity * si.price) AS t
                  FROM sale_items si JOIN items i ON i.id = si.item_id JOIN sales s ON s.id = si.sale_id
-                 WHERE s.sale_date >= ? GROUP BY cat ORDER BY t DESC', $from)->fetchAll();
+                 WHERE s.sale_date >= ? GROUP BY 1 ORDER BY t DESC", $from)->fetchAll();
 $fast = q($pdo, 'SELECT i.name, SUM(si.quantity) AS sold FROM sale_items si JOIN items i ON i.id = si.item_id
                  JOIN sales s ON s.id = si.sale_id WHERE s.sale_date >= ?
                  GROUP BY i.id, i.name ORDER BY sold DESC LIMIT 5', $from)->fetchAll();

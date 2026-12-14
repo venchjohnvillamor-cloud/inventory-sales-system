@@ -2,12 +2,12 @@
 require 'config.php';
 require_role('admin');
 $rows = $pdo->query(
-    'SELECT s.id, s.sale_date, s.total_amount, u.name AS cashier,
-            GROUP_CONCAT(CONCAT(i.name, " x", si.quantity) SEPARATOR ", ") AS item_list
+    "SELECT s.id, s.sale_date, s.total_amount, u.name AS cashier,
+            STRING_AGG(CONCAT(i.name, ' x', si.quantity), ', ' ORDER BY si.id) AS item_list
      FROM sales s JOIN users u ON u.id = s.user_id
      JOIN sale_items si ON si.sale_id = s.id JOIN items i ON i.id = si.item_id
      GROUP BY s.id, s.sale_date, s.total_amount, u.name
-     ORDER BY s.id DESC LIMIT 50'
+     ORDER BY s.id DESC LIMIT 50"
 )->fetchAll();
 admin_top('Sales', 'sales');
 ?>
